@@ -1,4 +1,5 @@
 use anyhow::{Context, anyhow};
+use chrono::{DateTime, Duration, Utc};
 use horologium_lib::{database::Database, types::{Color, Colorscheme, ProjectId, TagId}};
 use owo_colors::Rgb;
 use serde::{Deserialize, Serialize};
@@ -77,6 +78,21 @@ pub fn resolve_color(candidate: String) -> anyhow::Result<Color>{
     match color {
         Some(c) => Ok(Color(c)),
         None => Err(anyhow!("unable to match color {candidate}"))
+    }
+}
+
+/// Resolve a relative duration (e.g. `20m`) into an absolute timestamp in the past.
+pub fn resolve_time(offset: Option<String>) -> anyhow::Result<Option<DateTime<Utc>>> {
+    match offset {
+        Some(offset) => {
+            let duration = humantime::parse_duration(&offset).with_context(|| {
+                format!("invalid --time offset '{offset}' (expected e.g. 20m, 1h30m, 2d)")
+            })?;
+            let duration = Duration::from_std(duration)
+                .context("--time offset is too large")?;
+            Ok(Some(Utc::now() - duration))
+        }
+        None => Ok(None),
     }
 }
 

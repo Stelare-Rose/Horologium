@@ -32,6 +32,9 @@ import cc.starrytea.horologium.ui.components.Chip
 import cc.starrytea.horologium.ui.components.ChipSize
 import cc.starrytea.horologium.ui.components.TagChip
 import cc.starrytea.horologium.ui.formatElapsed
+import cc.starrytea.horologium.ui.icons.Clock
+import cc.starrytea.horologium.ui.icons.Folder
+import cc.starrytea.horologium.ui.icons.Tag
 import cc.starrytea.horologium.ui.rememberNow
 import cc.starrytea.horologium.ui.theme.Borders
 import cc.starrytea.horologium.ui.theme.IconSize
@@ -39,9 +42,6 @@ import cc.starrytea.horologium.ui.theme.Magnolia
 import cc.starrytea.horologium.ui.theme.MaxMeasure
 import cc.starrytea.horologium.ui.theme.Radius
 import cc.starrytea.horologium.ui.theme.Space
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Folder
-import compose.icons.tablericons.Tag
 import java.time.Duration
 
 @Composable
@@ -137,7 +137,7 @@ private fun TagsSection(record: Record) {
             verticalArrangement = Arrangement.spacedBy(Space.s2),
         ) {
             AppIcon(
-                icon = TablerIcons.Tag,
+                icon = Tag,
                 modifier = Modifier.size(IconSize.md).align(Alignment.CenterVertically),
                 contentDescription = "Tags",
             )
@@ -151,7 +151,7 @@ private fun ProjectSection(project: Project?) {
     if (project != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s2)) {
             AppIcon(
-                icon = TablerIcons.Folder,
+                icon = Folder,
                 modifier = Modifier.size(IconSize.md).align(Alignment.CenterVertically),
                 contentDescription = "Folder",
             )

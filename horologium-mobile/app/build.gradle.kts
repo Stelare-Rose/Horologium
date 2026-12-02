@@ -41,7 +41,6 @@ android {
         versionCode = 1
         versionName = "0.0.1.0-(prerelease)"
 
-        // Placeholder for the Rust libs later (jniLibs/<abi>/libfoo.so)
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
@@ -77,7 +76,7 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.kotlinx.serialization.core)
-    implementation("br.com.devsrsouza.compose.icons:tabler-icons:1.1.1")
+    implementation("dev.chiksmedina.solar:solar:2.1.0")
     debugImplementation(libs.androidx.ui.tooling)
 
     testImplementation(libs.junit)

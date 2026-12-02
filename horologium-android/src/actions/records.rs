@@ -1,14 +1,13 @@
 use std::path::PathBuf;
-use std::ptr::null_mut;
 
 use chrono::{DateTime, Utc};
-use horologium_lib::types::{ProjectId, Record, RecordId, TagId};
+use horologium_lib::types::{ProjectId, Record, TagId};
 use jni::JNIEnv;
 use jni::objects::{JClass, JString};
 use jni::sys::jstring;
 
 use crate::utils::{json, opt_json, opt_rfc3339, opt_string};
-use crate::wrapper::{self, run_jni};
+use crate::wrapper::run_jni;
 
 use horologium_lib::actions::Actions;
 

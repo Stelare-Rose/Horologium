@@ -1,8 +1,16 @@
-use horologium_lib::{
-    compile::Compile,
-    database::{self, Database},
+use std::{
+    path::PathBuf,
+    sync::{Mutex, OnceLock},
 };
-use jni::{JNIEnv, objects::JString};
+
+use anyhow::anyhow;
+use horologium_lib::{compile::Compile, database::Database};
+use jni::{
+    JNIEnv,
+    objects::{JClass, JString},
+};
+
+use crate::wrapper::run_jni;
 
 mod actions;
 mod utils;
@@ -18,7 +26,7 @@ fn init_inner(env: &mut JNIEnv, base_path: &JString, db_path: &JString) -> anyho
     }
     let base_path: String = env.get_string(base_path)?.into();
     let db_path: String = env.get_string(db_path)?.into();
-    let database = Database::new(PathBuf::from(&db_path))?;
+    let database = Database::new(&PathBuf::from(&db_path))?;
     let compile = Compile::new(PathBuf::from(&base_path), database)?;
     let _ = STATE.set(Mutex::new(compile));
     Ok(())

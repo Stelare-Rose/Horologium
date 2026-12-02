@@ -50,10 +50,12 @@ pub struct Tag {
     pub name: String,
     pub color: Vec<Color>,
 }
+#[derive(Serialize, Deserialize)]
 pub enum ProjectState {
     Active,
     Done { completed_date: NaiveDate },
 }
+#[derive(Serialize, Deserialize)]
 pub struct Project {
     pub id: String,
     pub name: String,

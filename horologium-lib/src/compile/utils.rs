@@ -3,9 +3,11 @@ use std::{
     fs::{self, File},
     io::Read,
     path::PathBuf,
+    time::UNIX_EPOCH,
 };
 
 use anyhow::anyhow;
+use blake3::Hasher;
 
 use crate::compile::Compile;
 
@@ -55,9 +57,11 @@ pub fn count_clocks(path: &PathBuf) -> anyhow::Result<u64> {
 
     let mut sum: u64 = 0;
     let mut buf = String::new();
+    let mut count: u64 = 0;
 
     for entry in fs::read_dir(path)? {
         let entry = entry?;
+        count += 1;
 
         if !entry.file_type()?.is_file() {
             continue;
@@ -69,7 +73,19 @@ pub fn count_clocks(path: &PathBuf) -> anyhow::Result<u64> {
         }
     }
 
-    Ok(sum)
+    let mut hasher = Hasher::new();
+    hasher.update(&sum.to_le_bytes());
+    hasher.update(&count.to_le_bytes());
+    hasher.update(
+        &fs::metadata(path)?
+            .modified()?
+            .duration_since(UNIX_EPOCH)?
+            .as_nanos()
+            .to_le_bytes(),
+    );
+    let hash = hasher.finalize();
+    let bytes: [u8; 8] = hash.as_bytes()[..8].try_into().unwrap();
+    Ok(u64::from_le_bytes(bytes))
 }
 
 fn read_clock(path: &PathBuf, buf: &mut String) -> Option<u64> {

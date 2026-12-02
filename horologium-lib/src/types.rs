@@ -45,6 +45,7 @@ impl Color {
         self.0.to_string()
     }
 }
+#[derive(Serialize, Deserialize)]
 pub struct Tag {
     pub id: String,
     pub name: String,

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -52,7 +54,8 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(Space.s4),
+                .padding(Space.s4)
+                .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         RunningCard(
@@ -182,10 +185,4 @@ private fun EmptyLine(text: String) {
     Text(text, style = Magnolia.type.small, color = Magnolia.colors.textSubtle)
 }
 
-fun Project.color(fallback: Color): Color =
-    colors
-        .firstOrNull()
-        ?.removePrefix("#")
-        ?.toLongOrNull(16)
-        ?.let { Color(0xFF000000 or it) }
-        ?: fallback
+fun Project.color(fallback: Color): Color = colors.firstOrNull()?.color ?: fallback

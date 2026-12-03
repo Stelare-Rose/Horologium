@@ -166,13 +166,7 @@ private fun Modifier.dashedBorder(color: Color) =
         )
     }
 
-fun Tag.color(fallback: Color): Color =
-    colors
-        .firstOrNull()
-        ?.removePrefix("#")
-        ?.toLongOrNull(16)
-        ?.let { Color(0xFF000000 or it) }
-        ?: fallback
+fun Tag.color(fallback: Color): Color = colors.firstOrNull()?.color ?: fallback
 
 @Composable
 fun TagChip(

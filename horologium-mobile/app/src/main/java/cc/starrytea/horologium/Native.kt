@@ -11,8 +11,14 @@ object Native {
         name: String,
     ): String
 
-    external fun init(
+    @JvmStatic external fun init(
         basePath: String,
         dbPath: String,
     )
+
+    @JvmStatic external fun compileProjects()
+
+    @JvmStatic external fun compileTags()
+
+    @JvmStatic external fun compileAllRecords()
 }

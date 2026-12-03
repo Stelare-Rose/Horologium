@@ -5,9 +5,11 @@ package cc.starrytea.horologium.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -29,19 +32,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
@@ -50,6 +55,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import cc.starrytea.horologium.data.Store
 import cc.starrytea.horologium.model.Record
+import cc.starrytea.horologium.ui.components.IndexPill
 import cc.starrytea.horologium.ui.components.TagChip
 import cc.starrytea.horologium.ui.components.TagDot
 import cc.starrytea.horologium.ui.nav.HomeRoute
@@ -59,10 +65,11 @@ import cc.starrytea.horologium.ui.nav.SettingsRoute
 import cc.starrytea.horologium.ui.nav.SummaryRoute
 import cc.starrytea.horologium.ui.nav.TagsRoute
 import cc.starrytea.horologium.ui.nav.topLevel
+import cc.starrytea.horologium.ui.screen.HomeScreen
 import cc.starrytea.horologium.ui.theme.Magnolia
 import cc.starrytea.horologium.ui.theme.Radius
 import cc.starrytea.horologium.ui.theme.Space
-import cc.starrytea.horologium.ui.screen.HomeScreen
+import cc.starrytea.horologium.wrapper.Horologium
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Duration
@@ -75,8 +82,10 @@ fun AppShell() {
     val backStack = rememberNavBackStack(HomeRoute)
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val active by Store.active.collectAsState()
+    val index by Horologium.index.collectAsState()
     LaunchedEffect(Unit) { Store.refresh() }
 
     val current = backStack.lastOrNull()
@@ -132,9 +141,16 @@ fun AppShell() {
         ) {
             Scaffold(
                 topBar = {
-                    TopAppBar(
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Magnolia.colors.neutrals.base),
-                        title = {},
+                    CenterAlignedTopAppBar(
+                        colors =
+                            TopAppBarDefaults.topAppBarColors(
+                                containerColor = Magnolia.colors.neutrals.base,
+                            ),
+                        title = {
+                            IndexPill(
+                                status = index,
+                            )
+                        },
                         navigationIcon = {
                             IconButton(onClick = { scope.launch { drawerState.open() } }) {
                                 Icon(Icons.Default.Menu, contentDescription = "Menu")
@@ -149,20 +165,32 @@ fun AppShell() {
                     )
                 },
             ) { innerPadding ->
-                NavDisplay(
-                    backStack = backStack,
-                    onBack = { backStack.removeLastOrNull() },
-                    modifier = Modifier.padding(innerPadding),
-                    entryProvider =
-                        entryProvider {
-                            entry<HomeRoute> { HomeScreen() }
-                            entry<SummaryRoute> { Placeholder("Summary") }
-                            entry<ProjectsRoute> { Placeholder("Projects") }
-                            entry<TagsRoute> { Placeholder("Tags") }
-                            entry<SettingsRoute> { Placeholder("Settings") }
-                            entry<RecordRoute> { route -> Placeholder("Record ${route.id}") }
-                        },
-                )
+                Box(
+                    modifier =
+                        Modifier
+                            .padding(innerPadding)
+                            .fillMaxSize(),
+                ) {
+                    PullToRefreshBox(
+                        isRefreshing = index is Horologium.IndexStatus.Indexing,
+                        onRefresh = { scope.launch { Horologium.refresh(context) } },
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        NavDisplay(
+                            backStack = backStack,
+                            onBack = { backStack.removeLastOrNull() },
+                            entryProvider =
+                                entryProvider {
+                                    entry<HomeRoute> { HomeScreen() }
+                                    entry<SummaryRoute> { Placeholder("Summary") }
+                                    entry<ProjectsRoute> { Placeholder("Projects") }
+                                    entry<TagsRoute> { Placeholder("Tags") }
+                                    entry<SettingsRoute> { Placeholder("Settings") }
+                                    entry<RecordRoute> { route -> Placeholder("Record ${route.id}") }
+                                },
+                        )
+                    }
+                }
             }
         }
     }
@@ -212,7 +240,11 @@ fun RunningRow(
                     ) {
                         record.tags.take(2).forEach { TagChip(it) }
                         if (record.tags.size > 2) {
-                            Text("+${record.tags.size - 2}", style = Magnolia.type.caption, color = Magnolia.colors.textSubtle)
+                            Text(
+                                "+${record.tags.size - 2}",
+                                style = Magnolia.type.caption,
+                                color = Magnolia.colors.textSubtle,
+                            )
                         }
                     }
                 }
@@ -270,7 +302,7 @@ fun formatElapsed(d: Duration): String {
     return "%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
 }
 
-val LocalNow = staticCompositionLocalOf { Instant.now() }
+val LocalNow = compositionLocalOf { Instant.now() }
 
 @Composable
 fun ProvideClock(content: @Composable () -> Unit) {

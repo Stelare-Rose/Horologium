@@ -6,7 +6,7 @@ enum class ProjectState { Active, Done }
 data class Project(
     val id: String,
     val name: String,
-    val colors: List<String>,
+    val colors: List<Colorscheme>,
     val state: ProjectState,
     val completedDate: Instant? = null,
 )

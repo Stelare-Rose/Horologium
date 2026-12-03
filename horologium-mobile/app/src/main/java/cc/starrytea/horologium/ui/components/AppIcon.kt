@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.unit.Dp
 import cc.starrytea.horologium.ui.theme.IconSize
 
-fun ImageVector.withStroke(width: Float): ImageVector {
+private fun ImageVector.withStroke(width: Float): ImageVector {
     val builder =
         ImageVector.Builder(
             name = name,

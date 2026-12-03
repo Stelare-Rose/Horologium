@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,9 +38,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import cc.starrytea.horologium.model.Tag
+import cc.starrytea.horologium.model.color
 import cc.starrytea.horologium.ui.theme.Borders
 import cc.starrytea.horologium.ui.theme.IconSize
 import cc.starrytea.horologium.ui.theme.Magnolia
@@ -49,7 +52,33 @@ import cc.starrytea.horologium.ui.theme.Radius
 import cc.starrytea.horologium.ui.theme.Space
 import cc.starrytea.horologium.ui.theme.TextSize
 
-enum class ChipSize { Sm, Md }
+private val MD_HORIZONTAL_PADDING = 10.5.dp
+private val MD_VERTICAL_PADDING = 3.5.dp
+private val DASH_LENGTH = 3.dp
+
+enum class ChipSize(
+    val fontSize: TextUnit,
+) {
+    Sm(TextSize.xs),
+    Md(TextSize.sm),
+    ;
+
+    fun padding(removable: Boolean): PaddingValues =
+        when (this) {
+            Md -> {
+                PaddingValues(
+                    start = MD_HORIZONTAL_PADDING,
+                    end = if (removable) Space.s1 else MD_HORIZONTAL_PADDING,
+                    top = MD_VERTICAL_PADDING,
+                    bottom = MD_VERTICAL_PADDING,
+                )
+            }
+
+            Sm -> {
+                PaddingValues(start = Space.s2, end = if (removable) 0.dp else Space.s2)
+            }
+        }
+}
 
 @Composable
 fun Chip(
@@ -64,23 +93,14 @@ fun Chip(
     val chipColor = color ?: Magnolia.colors.accent.full
     val removable = onRemove != null
 
-    val fontSize = if (size == ChipSize.Md) TextSize.sm else TextSize.xs
     val style =
         TextStyle(
             fontFamily = MagnoliaFonts.Display,
             fontWeight = FontWeight.Medium,
-            fontSize = fontSize,
+            fontSize = size.fontSize,
             lineHeight = 1.4.em,
             color = chipColor,
         )
-
-    val padding =
-        when {
-            size == ChipSize.Md && removable -> PaddingValues(start = 10.5.dp, end = Space.s1, top = 3.5.dp, bottom = 3.5.dp)
-            size == ChipSize.Md -> PaddingValues(horizontal = 10.5.dp, vertical = 3.5.dp)
-            removable -> PaddingValues(start = Space.s2)
-            else -> PaddingValues(horizontal = Space.s2)
-        }
 
     CompositionLocalProvider(LocalContentColor provides chipColor) {
         Row(
@@ -91,82 +111,15 @@ fun Chip(
                     .clip(Radius.shapeFull)
                     .background(chipColor.copy(alpha = Mix.S3))
                     .dashedBorder(chipColor)
-                    .padding(padding),
+                    .padding(size.padding(removable)),
         ) {
-            androidx.compose.material3.ProvideTextStyle(style) {
-                content()
-            }
+            ProvideTextStyle(style) { content() }
             if (onRemove != null) {
                 RemoveButton(chipColor, onRemove, removeLabel, focusable)
             }
         }
     }
 }
-
-@Composable
-private fun RemoveButton(
-    chipColor: Color,
-    onRemove: () -> Unit,
-    label: String,
-    focusable: Boolean,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
-    val pressed by interaction.collectIsPressedAsState()
-    val focused by interaction.collectIsFocusedAsState()
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            Modifier
-                .size(IconSize.sm)
-                .focusProperties { canFocus = focusable }
-                .then(
-                    if (focused) {
-                        Modifier.drawBehind {
-                            val inset = -1.dp.toPx() - Borders.thick.toPx() / 2
-                            drawRoundRect(
-                                color = chipColor,
-                                topLeft = Offset(inset, inset),
-                                size = Size(size.width - inset * 2, size.height - inset * 2),
-                                cornerRadius = CornerRadius(size.height),
-                                style = Stroke(width = Borders.thick.toPx()),
-                            )
-                        }
-                    } else {
-                        Modifier
-                    },
-                ).clip(Radius.shapeFull)
-                .background(if (hovered || pressed) chipColor.copy(alpha = Mix.S4) else Color.Transparent)
-                .clickable(
-                    interactionSource = interaction,
-                    indication = null,
-                    role = Role.Button,
-                    onClick = onRemove,
-                ).semantics { contentDescription = label },
-    ) {
-        Text("✕", fontSize = TextSize.xs, color = chipColor)
-    }
-}
-
-private fun Modifier.dashedBorder(color: Color) =
-    drawBehind {
-        val stroke = Borders.thin.toPx()
-        val dash = 3.dp.toPx()
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(stroke / 2, stroke / 2),
-            size = Size(size.width - stroke, size.height - stroke),
-            cornerRadius = CornerRadius(size.height / 2),
-            style =
-                Stroke(
-                    width = stroke,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
-                ),
-        )
-    }
-
-fun Tag.color(fallback: Color): Color = colors.firstOrNull()?.color ?: fallback
 
 @Composable
 fun TagChip(
@@ -197,3 +150,70 @@ fun TagDot(
             .background(tag.color(Magnolia.colors.accent.full), Radius.shapeFull),
     )
 }
+
+@Composable
+private fun RemoveButton(
+    chipColor: Color,
+    onRemove: () -> Unit,
+    label: String,
+    focusable: Boolean,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier
+                .size(IconSize.sm)
+                .focusProperties { canFocus = focusable }
+                .focusRing(chipColor, visible = focused)
+                .clip(Radius.shapeFull)
+                .background(if (hovered || pressed) chipColor.copy(alpha = Mix.S4) else Color.Transparent)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onRemove,
+                ).semantics { contentDescription = label },
+    ) {
+        Text("✕", fontSize = TextSize.xs, color = chipColor)
+    }
+}
+
+private fun Modifier.focusRing(
+    color: Color,
+    visible: Boolean,
+) = if (!visible) {
+    this
+} else {
+    drawBehind {
+        val inset = -1.dp.toPx() - Borders.thick.toPx() / 2
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(inset, inset),
+            size = Size(size.width - inset * 2, size.height - inset * 2),
+            cornerRadius = CornerRadius(size.height),
+            style = Stroke(width = Borders.thick.toPx()),
+        )
+    }
+}
+
+private fun Modifier.dashedBorder(color: Color) =
+    drawBehind {
+        val stroke = Borders.thin.toPx()
+        val dash = DASH_LENGTH.toPx()
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(stroke / 2, stroke / 2),
+            size = Size(size.width - stroke, size.height - stroke),
+            cornerRadius = CornerRadius(size.height / 2),
+            style =
+                Stroke(
+                    width = stroke,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
+                ),
+        )
+    }

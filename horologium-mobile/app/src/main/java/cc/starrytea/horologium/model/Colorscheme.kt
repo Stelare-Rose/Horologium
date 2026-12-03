@@ -24,3 +24,9 @@ enum class Colorscheme(
         fun from(name: String): Colorscheme? = entries.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
     }
 }
+
+interface Colored {
+    val colors: List<Colorscheme>
+}
+
+fun Colored.color(fallback: Color): Color = colors.firstOrNull()?.color ?: fallback

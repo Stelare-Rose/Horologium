@@ -1,4 +1,5 @@
 package cc.starrytea.horologium.model
+
 import java.time.Instant
 
 enum class RecordStatus { Active, Inactive }

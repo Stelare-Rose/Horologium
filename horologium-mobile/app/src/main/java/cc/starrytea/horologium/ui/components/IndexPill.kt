@@ -33,38 +33,41 @@ import cc.starrytea.horologium.ui.theme.Radius
 import cc.starrytea.horologium.ui.theme.Space
 import cc.starrytea.horologium.ui.theme.floatShadow
 import cc.starrytea.horologium.wrapper.Horologium.IndexStatus
-import dev.chiksmedina.Solar
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
+
+private val DONE_VISIBLE_FOR = 2.seconds
 
 @Composable
 fun IndexPill(
     status: IndexStatus,
     modifier: Modifier = Modifier,
 ) {
-    var shown by remember { mutableStateOf<IndexStatus?>(null) }
+    var visible by remember { mutableStateOf(false) }
+    var displayed by remember { mutableStateOf<IndexStatus>(IndexStatus.Indexing) }
 
     LaunchedEffect(status) {
         when (status) {
-            IndexStatus.Idle -> {}
+            IndexStatus.Idle -> {
+                Unit
+            }
 
             IndexStatus.Indexing -> {
-                shown = status
+                displayed = status
+                visible = true
             }
 
             is IndexStatus.Done -> {
-                shown = status
-                delay(2.seconds)
-                shown = null
+                displayed = status
+                visible = true
+                delay(DONE_VISIBLE_FOR)
+                visible = false
             }
         }
     }
 
-    var last by remember { mutableStateOf<IndexStatus?>(null) }
-    if (shown != null) last = shown
-
     AnimatedVisibility(
-        visible = shown != null,
+        visible = visible,
         enter =
             fadeIn(tween(Motion.base, easing = Motion.ease)) +
                 slideInVertically(tween(Motion.base, easing = Motion.ease)) { -it / 2 },
@@ -81,7 +84,7 @@ fun IndexPill(
                     .border(Borders.thin, Magnolia.colors.border, Radius.shapeFull)
                     .padding(horizontal = Space.s4, vertical = Space.s2),
         ) {
-            when (val s = last) {
+            when (val shown = displayed) {
                 is IndexStatus.Done -> {
                     AppIcon(
                         icon = Check,
@@ -89,7 +92,7 @@ fun IndexPill(
                         size = IconSize.sm,
                         tint = Magnolia.colors.success.full,
                     )
-                    Text("Indexed in ${s.millis} ms", style = Magnolia.type.small)
+                    Text("Indexed in ${shown.millis} ms", style = Magnolia.type.small)
                 }
 
                 else -> {

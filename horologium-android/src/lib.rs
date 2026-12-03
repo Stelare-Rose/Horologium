@@ -9,6 +9,7 @@ use jni::{
     JNIEnv,
     objects::{JClass, JString},
 };
+use log::LevelFilter;
 
 use crate::wrapper::run_jni;
 
@@ -40,6 +41,11 @@ pub extern "system" fn Java_cc_starrytea_horologium_Native_init<'l>(
     base_path: JString<'l>,
     db_path: JString<'l>,
 ) {
+    android_logger::init_once(
+        android_logger::Config::default()
+            .with_max_level(LevelFilter::Debug)
+            .with_tag("horologium"),
+    );
     run_jni(&mut env, "init", |env| {
         init_inner(env, &base_path, &db_path)
     })

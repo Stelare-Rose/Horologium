@@ -8,12 +8,14 @@ mod clocks;
 mod fingerprints;
 mod projects;
 mod tags;
+mod state_hash;
 mod utils;
 
 pub use records::{upsert_record, remove_record};
 pub use clocks::{upsert_clock, delete_clock};
 pub use projects::{upsert_project, remove_project};
 pub use tags::{upsert_tag, remove_tag};
+pub use state_hash::state_hash;
 
 const DATABASE_VERSION_CODE: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 pub struct Database {

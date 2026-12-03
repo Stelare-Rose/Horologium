@@ -1,0 +1,217 @@
+package cc.starrytea.horologium.ui.icons
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+val Folder: ImageVector
+    get() {
+        val current = _folder
+        if (current != null) return current
+
+        return ImageVector
+            .Builder(
+                name = "cc.starrytea.horologium.ui.icons.folder",
+                defaultWidth = 24.0.dp,
+                defaultHeight = 24.0.dp,
+                viewportWidth = 24.0f,
+                viewportHeight = 24.0f,
+            ).apply {
+                path(
+                    stroke = SolidColor(Color(0xFF000000)),
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineWidth = 1.5f,
+                ) {
+                    moveTo(x = 18.0f, y = 10.0f)
+                    lineTo(x = 13.0f, y = 10.0f)
+                }
+                path(
+                    stroke = SolidColor(Color(0xFF000000)),
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineWidth = 1.5f,
+                ) {
+                    moveTo(x = 19.9998f, y = 6.23751f)
+                    curveTo(
+                        x1 = 19.9989f,
+                        y1 = 5.94017f,
+                        x2 = 19.9946f,
+                        y2 = 5.76263f,
+                        x3 = 19.9743f,
+                        y3 = 5.60842f,
+                    )
+                    curveTo(
+                        x1 = 19.7971f,
+                        y1 = 4.26222f,
+                        x2 = 18.7378f,
+                        y2 = 3.2029f,
+                        x3 = 17.3916f,
+                        y3 = 3.02567f,
+                    )
+                    curveTo(
+                        x1 = 17.1966f,
+                        y1 = 3.0f,
+                        x2 = 16.9644f,
+                        y2 = 3.0f,
+                        x3 = 16.5f,
+                        y3 = 3.0f,
+                    )
+                    horizontalLineTo(x = 10.0f)
+                }
+                path(
+                    stroke = SolidColor(Color(0xFF000000)),
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineWidth = 1.5f,
+                ) {
+                    moveTo(x = 11.0f, y = 4.0f)
+                    lineTo(x = 10.4497f, y = 3.44975f)
+                    curveTo(
+                        x1 = 10.1763f,
+                        y1 = 3.17633f,
+                        x2 = 10.0396f,
+                        y2 = 3.03961f,
+                        x3 = 9.89594f,
+                        y3 = 2.92051f,
+                    )
+                    curveTo(
+                        x1 = 9.27652f,
+                        y1 = 2.40704f,
+                        x2 = 8.51665f,
+                        y2 = 2.09229f,
+                        x3 = 7.71557f,
+                        y3 = 2.01738f,
+                    )
+                    curveTo(
+                        x1 = 7.52976f,
+                        y1 = 2.0f,
+                        x2 = 7.33642f,
+                        y2 = 2.0f,
+                        x3 = 6.94975f,
+                        y3 = 2.0f,
+                    )
+                    curveTo(
+                        x1 = 6.06722f,
+                        y1 = 2.0f,
+                        x2 = 5.62595f,
+                        y2 = 2.0f,
+                        x3 = 5.25839f,
+                        y3 = 2.06935f,
+                    )
+                    curveTo(
+                        x1 = 3.64031f,
+                        y1 = 2.37464f,
+                        x2 = 2.37464f,
+                        y2 = 3.64031f,
+                        x3 = 2.06935f,
+                        y3 = 5.25839f,
+                    )
+                    curveTo(
+                        x1 = 2.0f,
+                        y1 = 5.62595f,
+                        x2 = 2.0f,
+                        y2 = 6.06722f,
+                        x3 = 2.0f,
+                        y3 = 6.94975f,
+                    )
+                    verticalLineTo(y = 14.0f)
+                    curveTo(
+                        x1 = 2.0f,
+                        y1 = 17.7712f,
+                        x2 = 2.0f,
+                        y2 = 19.6569f,
+                        x3 = 3.17157f,
+                        y3 = 20.8284f,
+                    )
+                    curveTo(
+                        x1 = 4.34315f,
+                        y1 = 22.0f,
+                        x2 = 6.22876f,
+                        y2 = 22.0f,
+                        x3 = 10.0f,
+                        y3 = 22.0f,
+                    )
+                    horizontalLineTo(x = 14.0f)
+                    curveTo(
+                        x1 = 17.7712f,
+                        y1 = 22.0f,
+                        x2 = 19.6569f,
+                        y2 = 22.0f,
+                        x3 = 20.8284f,
+                        y3 = 20.8284f,
+                    )
+                    curveTo(
+                        x1 = 22.0f,
+                        y1 = 19.6569f,
+                        x2 = 22.0f,
+                        y2 = 17.7712f,
+                        x3 = 22.0f,
+                        y3 = 14.0f,
+                    )
+                    verticalLineTo(y = 11.7979f)
+                    curveTo(
+                        x1 = 22.0f,
+                        y1 = 9.16554f,
+                        x2 = 22.0f,
+                        y2 = 7.84935f,
+                        x3 = 21.2305f,
+                        y3 = 6.99383f,
+                    )
+                    curveTo(
+                        x1 = 21.1598f,
+                        y1 = 6.91514f,
+                        x2 = 21.0849f,
+                        y2 = 6.84024f,
+                        x3 = 21.0062f,
+                        y3 = 6.76946f,
+                    )
+                    curveTo(
+                        x1 = 20.7288f,
+                        y1 = 6.52002f,
+                        x2 = 20.4031f,
+                        y2 = 6.35144f,
+                        x3 = 19.9998f,
+                        y3 = 6.23751f,
+                    )
+                    curveTo(
+                        x1 = 19.159f,
+                        y1 = 6.0f,
+                        x2 = 17.9811f,
+                        y2 = 6.0f,
+                        x3 = 16.2021f,
+                        y3 = 6.0f,
+                    )
+                    horizontalLineTo(x = 15.8284f)
+                    curveTo(
+                        x1 = 14.6747f,
+                        y1 = 6.0f,
+                        x2 = 14.0979f,
+                        y2 = 6.0f,
+                        x3 = 13.5604f,
+                        y3 = 5.84678f,
+                    )
+                    curveTo(
+                        x1 = 13.2651f,
+                        y1 = 5.7626f,
+                        x2 = 12.9804f,
+                        y2 = 5.64471f,
+                        x3 = 12.7121f,
+                        y3 = 5.49543f,
+                    )
+                    curveTo(
+                        x1 = 12.2237f,
+                        y1 = 5.22367f,
+                        x2 = 11.8158f,
+                        y2 = 4.81578f,
+                        x3 = 11.0f,
+                        y3 = 4.0f,
+                    )
+                    close()
+                }
+            }.build()
+            .also { _folder = it }
+    }
+
+@Suppress("ObjectPropertyName")
+private var _folder: ImageVector? = null

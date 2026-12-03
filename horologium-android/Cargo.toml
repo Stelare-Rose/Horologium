@@ -1,0 +1,18 @@
+[package]
+name = "horologium-android"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "horologium_lib_android"
+crate-type = ["cdylib"]
+
+[dependencies]
+android_logger = "0.15.1"
+anyhow = "1.0.104"
+chrono = "0.4.45"
+horologium-lib = { path = "../horologium-lib" }
+jni = "0.21"
+log = "0.4.35"
+serde = "1.0.229"
+serde_json = "1.0.154"

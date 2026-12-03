@@ -36,6 +36,7 @@ fn main() -> anyhow::Result<()> {
             compile.compile_all_records()?;
             println!("Compilation success!");
         }
+        Commands::Hash => println!("Current Hash: {}", database.state_hash()?.bold()),
         Commands::Tag(args) => handle_tag(args, &actions)?,
         Commands::Project(args) => handle_project(args, &actions)?,
         Commands::Display(args) => {

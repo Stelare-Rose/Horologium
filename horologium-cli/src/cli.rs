@@ -33,4 +33,5 @@ pub enum Commands {
     Debug(DebugArgs),
     Display(DisplayArgs),
     Compile,
+    Hash,
 }

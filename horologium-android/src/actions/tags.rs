@@ -67,7 +67,7 @@ pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modifyTag<'l>
     from: JString<'l>,
     tags: JString<'l>,
 ) -> jstring {
-    run_jni(&mut env, "define tag", |env| {
+    run_jni(&mut env, "modify tag", |env| {
         modify_tag_inner(env, &base_path, &device_id, &from, &tags)
     })
 }

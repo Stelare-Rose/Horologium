@@ -2,6 +2,9 @@
 
 package cc.starrytea.horologium.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +22,9 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -27,7 +33,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation3.runtime.NavBackStack
@@ -37,6 +46,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import cc.starrytea.horologium.data.Store
 import cc.starrytea.horologium.model.Record
+import cc.starrytea.horologium.ui.components.EventBar
 import cc.starrytea.horologium.ui.components.IndexPill
 import cc.starrytea.horologium.ui.components.RunningIndicator
 import cc.starrytea.horologium.ui.components.RunningRow
@@ -49,6 +59,8 @@ import cc.starrytea.horologium.ui.nav.TagsRoute
 import cc.starrytea.horologium.ui.nav.topLevel
 import cc.starrytea.horologium.ui.screen.HomeScreen
 import cc.starrytea.horologium.ui.screen.PlaygroundScreen
+import cc.starrytea.horologium.ui.screen.ProjectsScreen
+import cc.starrytea.horologium.ui.screen.SummaryScreen
 import cc.starrytea.horologium.ui.theme.Magnolia
 import cc.starrytea.horologium.ui.theme.Radius
 import cc.starrytea.horologium.ui.theme.Space
@@ -65,10 +77,19 @@ fun AppShell() {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    val active by Store.active.collectAsState()
+    val latest by Store.latest.collectAsState()
     val index by Horologium.index.collectAsState()
+    val error by Horologium.error.collectAsState()
+    val snackbarHost = remember { SnackbarHostState() }
+    var composerExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { Store.refresh() }
+
+    LaunchedEffect(error) {
+        val message = error ?: return@LaunchedEffect
+        snackbarHost.showSnackbar(message)
+        Horologium.clearError()
+    }
 
     val current = backStack.lastOrNull()
     val currentTopLevel = backStack.lastOrNull { key -> topLevel.any { it.route == key } }
@@ -87,31 +108,66 @@ fun AppShell() {
                     .copy(alpha = SCRIM_ALPHA),
             drawerContent = {
                 NavigationDrawer(
-                    running = active,
+                    running = latest,
                     selected = currentTopLevel,
                     onSelect = goTo,
                 )
             },
         ) {
             Scaffold(
+                snackbarHost = {
+                    SnackbarHost(snackbarHost) { data ->
+                        Snackbar(
+                            snackbarData = data,
+                            containerColor = Magnolia.colors.neutrals.cream,
+                            contentColor = Magnolia.colors.neutrals.text,
+                            shape = Radius.shapeMd,
+                        )
+                    }
+                },
+                bottomBar = {
+                    EventBar(
+                        latest = latest,
+                        expanded = composerExpanded,
+                        onExpandedChange = { composerExpanded = it },
+                    )
+                },
                 topBar = {
                     AppTopBar(
                         index = index,
-                        running = active.takeIf { current != HomeRoute },
+                        running = latest.takeIf { current != HomeRoute },
                         onOpenDrawer = { scope.launch { drawerState.open() } },
                         onRunningClick = { goTo(HomeRoute) },
                     )
                 },
             ) { innerPadding ->
-                PullToRefreshBox(
-                    isRefreshing = index is IndexStatus.Indexing,
-                    onRefresh = { scope.launch { Horologium.refresh() } },
+                Box(
                     modifier =
                         Modifier
                             .padding(innerPadding)
                             .fillMaxSize(),
                 ) {
-                    Screens(backStack)
+                    PullToRefreshBox(
+                        isRefreshing = index is IndexStatus.Indexing,
+                        onRefresh = { scope.launch { Horologium.refresh() } },
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        Screens(backStack)
+                    }
+                    if (composerExpanded) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Magnolia.colors.neutrals.highlight
+                                            .copy(alpha = SCRIM_ALPHA),
+                                    ).clickable(
+                                        interactionSource = null,
+                                        indication = null,
+                                    ) { composerExpanded = false },
+                        )
+                    }
                 }
             }
         }
@@ -126,8 +182,8 @@ private fun Screens(backStack: NavBackStack<NavKey>) {
         entryProvider =
             entryProvider {
                 entry<HomeRoute> { HomeScreen() }
-                entry<SummaryRoute> { Placeholder("Summary") }
-                entry<ProjectsRoute> { Placeholder("Projects") }
+                entry<SummaryRoute> { SummaryScreen() }
+                entry<ProjectsRoute> { ProjectsScreen() }
                 entry<TagsRoute> { Placeholder("Tags") }
                 entry<SettingsRoute> { PlaygroundScreen() }
                 entry<RecordRoute> { route -> Placeholder("Record ${route.id}") }

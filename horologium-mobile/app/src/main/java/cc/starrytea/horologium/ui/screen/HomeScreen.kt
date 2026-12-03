@@ -44,7 +44,7 @@ import cc.starrytea.horologium.ui.icons.Tag as TagIcon
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
-    val active by Store.active.collectAsState()
+    val latest by Store.latest.collectAsState()
 
     Column(
         modifier =
@@ -55,7 +55,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         RunningCard(
-            record = active,
+            record = latest,
             modifier =
                 Modifier
                     .widthIn(max = MaxMeasure)

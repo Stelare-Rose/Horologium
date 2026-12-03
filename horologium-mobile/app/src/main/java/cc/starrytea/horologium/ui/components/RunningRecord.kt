@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cc.starrytea.horologium.model.Record
+import cc.starrytea.horologium.model.RecordStatus
 import cc.starrytea.horologium.ui.elapsedSince
 import cc.starrytea.horologium.ui.theme.Magnolia
 import cc.starrytea.horologium.ui.theme.Radius
@@ -47,7 +48,11 @@ fun RunningRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                if (record != null) "Running" else "Nothing running",
+                if (record != null) {
+                    if (record.status == RecordStatus.Active) "Running" else "Stopped"
+                } else {
+                    "Nothing running"
+                },
                 style = Magnolia.type.caption,
                 color = Magnolia.colors.textSubtle,
             )

@@ -27,6 +27,17 @@ fun ProvideClock(content: @Composable () -> Unit) {
 @Composable
 fun elapsedSince(start: Instant): String = formatElapsed(Duration.between(start, LocalNow.current))
 
+fun formatDuration(millis: Long): String {
+    val minutes = millis / 60_000
+    val hours = minutes / 60
+    return when {
+        hours > 0 && minutes % 60 > 0 -> "${hours}h ${minutes % 60}m"
+        hours > 0 -> "${hours}h"
+        minutes > 0 -> "${minutes}m"
+        else -> "—"
+    }
+}
+
 fun formatElapsed(duration: Duration): String {
     val seconds = duration.seconds.coerceAtLeast(0)
     return "%d:%02d:%02d".format(seconds / 3600, (seconds % 3600) / 60, seconds % 60)

@@ -10,9 +10,12 @@ fun loadOrCreateDeviceId(context: Context): String {
     if (file.exists()) return file.readText().trim()
 
     val rawName =
-        Settings.Global
-            .getString(context.contentResolver, "device_name")
+        Settings.Secure
+            .getString(context.contentResolver, "bluetooth_name")
             ?.takeIf { it.isNotBlank() }
+            ?: Settings.Global
+                .getString(context.contentResolver, "device_name")
+                ?.takeIf { it.isNotBlank() }
             ?: Build.MODEL
 
     val name =

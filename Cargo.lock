@@ -577,6 +577,7 @@ dependencies = [
  "criterion",
  "log",
  "nanoid",
+ "rayon",
  "rusqlite",
  "rustc-hash",
  "sanitize-filename",

@@ -45,9 +45,8 @@ pub fn upsert_record(
             project,
         } => {
             let project_id = project.map(|p| p.id);
-            conn.execute(
-                UPSERT_RECORD,
-                params![
+            conn.prepare_cached(UPSERT_RECORD)?
+                .execute(params![
                     record_id,
                     name,
                     "active",
@@ -56,15 +55,15 @@ pub fn upsert_record(
                     path.to_str(),
                     fp as i64,
                     hash.as_slice()
-                ],
-            )
-            .with_context(|| {
-                format!(
-                    "Database Record Upsert | Failed Upsert of Record {:?}",
-                    name
-                )
-            })?;
-            conn.execute(CLEAN_TAG, params![record_id])?;
+                ])
+                .with_context(|| {
+                    format!(
+                        "Database Record Upsert | Failed Upsert of Record {:?}",
+                        name
+                    )
+                })?;
+            conn.prepare_cached(CLEAN_TAG)?
+                .execute(params![record_id])?;
             let mut stmt = conn.prepare(INSERT_RECORD_TAG)?;
             for (i, tag) in tags.iter().enumerate() {
                 stmt.execute(params![
@@ -75,9 +74,8 @@ pub fn upsert_record(
             }
         }
         Event::Inactive { name } => {
-            conn.execute(
-                UPSERT_RECORD,
-                params![
+            conn.prepare_cached(UPSERT_RECORD)?
+                .execute(params![
                     record_id,
                     name,
                     "inactive",
@@ -86,26 +84,27 @@ pub fn upsert_record(
                     path.to_str(),
                     fp as i64,
                     hash.as_slice()
-                ],
-            )
-            .with_context(|| {
-                format!(
-                    "Database Record Upsert | Failed Upsert of Record {:?}",
-                    name
-                )
-            })?;
+                ])
+                .with_context(|| {
+                    format!(
+                        "Database Record Upsert | Failed Upsert of Record {:?}",
+                        name
+                    )
+                })?;
         }
     };
 
     // Update adjacent records
-    conn.execute(UPDATE_PREV, params![start_epoch, record_id])
+    conn.prepare_cached(UPDATE_PREV)?
+        .execute(params![start_epoch, record_id])
         .with_context(|| {
             format!(
                 "Database Record Upsert | Failed Previous update of Record {:?}",
                 record_id
             )
         })?;
-    conn.execute(UPDATE_NEXT, params![start_epoch, record_id])
+    conn.prepare_cached(UPDATE_NEXT)?
+        .execute(params![start_epoch, record_id])
         .with_context(|| {
             format!(
                 "Database Record Upsert | Failed Next update of Record {:?}",
@@ -132,8 +131,10 @@ pub fn remove_record(conn: &Connection, path: &PathBuf) -> anyhow::Result<()> {
         return Ok(()); // this is a valid outcome.
     };
 
-    conn.execute(DELETE_STITCH, params![start, id])?;
-    conn.execute(CLEAN_TAGS, params![id])?;
-    conn.execute(DELETE_RECORD, params![path.to_str()])?;
+    conn.prepare_cached(DELETE_STITCH)?
+        .execute(params![start, id])?;
+    conn.prepare_cached(CLEAN_TAGS)?.execute(params![id])?;
+    conn.prepare_cached(DELETE_RECORD)?
+        .execute(params![path.to_str()])?;
     Ok(())
 }

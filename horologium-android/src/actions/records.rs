@@ -71,7 +71,7 @@ fn modify_record_inner(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_start<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_NativeActions_start<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,
@@ -97,7 +97,7 @@ pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_start<'l>(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_stop<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_NativeActions_stop<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,
@@ -111,7 +111,7 @@ pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_stop<'l>(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modifyRecord<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_NativeActions_modifyRecord<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,

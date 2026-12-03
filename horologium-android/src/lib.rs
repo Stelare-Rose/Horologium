@@ -13,6 +13,7 @@ use jni::{
 use crate::wrapper::run_jni;
 
 mod actions;
+mod compile;
 mod utils;
 mod wrapper;
 

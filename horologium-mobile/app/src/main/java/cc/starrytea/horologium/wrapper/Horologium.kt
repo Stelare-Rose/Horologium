@@ -27,7 +27,7 @@ object Horologium {
             if (_ready.value) return
 
             val base = File(Environment.getExternalStorageDirectory(), "Horologium").absolutePath
-            val dbPath = File(context.filesDir, "horologium.db").absolutePath
+            val dbPath = context.getDatabasePath("main.db").absolutePath
 
             withContext(Dispatchers.IO) {
                 Native.init(base, dbPath)

@@ -48,8 +48,8 @@ import cc.starrytea.horologium.data.Store
 import cc.starrytea.horologium.model.Record
 import cc.starrytea.horologium.ui.components.EventBar
 import cc.starrytea.horologium.ui.components.IndexPill
-import cc.starrytea.horologium.ui.components.RunningIndicator
 import cc.starrytea.horologium.ui.components.RunningRow
+import cc.starrytea.horologium.ui.components.StateHash
 import cc.starrytea.horologium.ui.nav.HomeRoute
 import cc.starrytea.horologium.ui.nav.ProjectsRoute
 import cc.starrytea.horologium.ui.nav.RecordRoute
@@ -80,6 +80,7 @@ fun AppShell() {
     val latest by Store.latest.collectAsState()
     val index by Horologium.index.collectAsState()
     val error by Horologium.error.collectAsState()
+    val stateHash by Store.stateHash.collectAsState()
     val snackbarHost = remember { SnackbarHostState() }
     var composerExpanded by remember { mutableStateOf(false) }
 
@@ -135,9 +136,8 @@ fun AppShell() {
                 topBar = {
                     AppTopBar(
                         index = index,
-                        running = latest.takeIf { current != HomeRoute },
+                        stateHash = stateHash,
                         onOpenDrawer = { scope.launch { drawerState.open() } },
-                        onRunningClick = { goTo(HomeRoute) },
                     )
                 },
             ) { innerPadding ->
@@ -236,9 +236,8 @@ private fun NavigationDrawer(
 @Composable
 private fun AppTopBar(
     index: IndexStatus,
-    running: Record?,
+    stateHash: String?,
     onOpenDrawer: () -> Unit,
-    onRunningClick: () -> Unit,
 ) {
     CenterAlignedTopAppBar(
         colors =
@@ -251,11 +250,7 @@ private fun AppTopBar(
                 Icon(Icons.Default.Menu, contentDescription = "Menu")
             }
         },
-        actions = {
-            if (running != null) {
-                RunningIndicator(record = running, onClick = onRunningClick)
-            }
-        },
+        actions = { StateHash(stateHash) },
     )
 }
 

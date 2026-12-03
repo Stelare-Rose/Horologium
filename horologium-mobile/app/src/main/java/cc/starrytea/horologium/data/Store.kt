@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.io.File
+import java.security.MessageDigest
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -83,6 +84,11 @@ private const val DAY_TAGS_SQL = """
     ORDER BY rt.position
 """
 
+private val HASHED_TABLES = listOf("Projects", "Records", "Tags")
+private const val STATE_HASH_BYTES = 4
+
+private fun contentHashSql(table: String) = """SELECT id, content_hash FROM $table ORDER BY id"""
+
 private const val SEARCH_LIMIT = 4
 
 private const val SEARCH_RECENT_RECORDS_SQL = """
@@ -139,6 +145,9 @@ object Store {
     private val _revision = MutableStateFlow(0)
     val revision: StateFlow<Int> = _revision
 
+    private val _stateHash = MutableStateFlow<String?>(null)
+    val stateHash: StateFlow<String?> = _stateHash
+
     fun init(context: Context) {
         databaseFile = context.getDatabasePath(DATABASE_NAME)
     }
@@ -147,8 +156,27 @@ object Store {
         withContext(Dispatchers.IO) {
             _latest.value = queryLatestRecord()
             _projects.value = queryProjects()
+            _stateHash.value = queryStateHash()
             _revision.value += 1
         }
+
+    private fun queryStateHash(): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        HASHED_TABLES.forEach { table ->
+            digest.update(table.toByteArray())
+            database().rawQuery(contentHashSql(table), null).use { cursor ->
+                while (cursor.moveToNext()) {
+                    digest.update(cursor.getString(0).toByteArray())
+                    val content: ByteArray? = cursor.getBlob(1)
+                    if (content == null) digest.update(0) else digest.update(content)
+                }
+            }
+        }
+        return digest
+            .digest()
+            .take(STATE_HASH_BYTES)
+            .joinToString("") { "%02x".format(it) }
+    }
 
     suspend fun daySummary(date: LocalDate): DaySummary =
         withContext(Dispatchers.IO) {

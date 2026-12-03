@@ -111,7 +111,7 @@ pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_stop<'l>(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modify_record<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modifyRecord<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,

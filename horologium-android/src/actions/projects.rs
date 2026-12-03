@@ -67,7 +67,7 @@ fn complete_project_inner(
     Ok(id.id)
 }
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_define_project<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_defineProject<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,
@@ -82,7 +82,7 @@ pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_define_projec
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modify_project<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modifyProject<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,
@@ -95,7 +95,7 @@ pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modify_projec
     })
 }
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_complete_project<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_completeProject<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,

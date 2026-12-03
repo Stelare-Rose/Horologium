@@ -46,7 +46,7 @@ fn modify_tag_inner(
     Ok(id.id)
 }
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_define_tag<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_defineTag<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,
@@ -59,7 +59,7 @@ pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_define_tag<'l
     })
 }
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modify_tag<'l>(
+pub extern "system" fn Java_cc_starrytea_horologium_Native_actions_modifyTag<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     base_path: JString<'l>,

@@ -2,6 +2,7 @@
 name = "horologium-svc"
 version = "0.2.0"
 edition = "2024"
+publish = false
 
 [dependencies]
 horologium-lib = { path = "../horologium-lib" }

@@ -31,7 +31,7 @@ fn start_inner(
 
     let actions = Actions::new(PathBuf::from(base_path), device_id)?;
     let id = actions.start(name, tags, project, body, start_time)?;
-    Ok(id.0)
+    Ok(id)
 }
 
 fn stop_inner(
@@ -50,7 +50,7 @@ fn stop_inner(
 
     let actions = Actions::new(PathBuf::from(base_path), device_id)?;
     let id = actions.stop(name, body, start_time)?;
-    Ok(id.0)
+    Ok(id)
 }
 
 fn modify_record_inner(
@@ -67,7 +67,7 @@ fn modify_record_inner(
 
     let actions = Actions::new(PathBuf::from(base_path), device_id)?;
     let id = actions.modify_record(&PathBuf::from(from), record)?;
-    Ok(id.0)
+    Ok(id)
 }
 
 #[unsafe(no_mangle)]

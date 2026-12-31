@@ -63,7 +63,7 @@ impl TryFrom<Eri> for Record {
             _ => return Err(anyhow!("Invalid Event Type!")),
         };
         Ok(Record {
-            id: RecordId(id.to_string()),
+            id: id.to_string(),
             start,
             event,
             body: value.body,
@@ -76,7 +76,7 @@ impl From<Record> for Eri {
         let mut content: HashMap<String, Value> = HashMap::new();
         let mut event: HashMap<String, Value> = HashMap::new();
 
-        let (id, start, body) = (value.id.0, value.start, value.body);
+        let (id, start, body) = (value.id, value.start, value.body);
 
         content.insert("id".to_string(), Value::Str(id));
         content.insert("start".to_string(), Value::DateTime(start.to_rfc3339()));
@@ -123,7 +123,7 @@ impl From<Record> for Eri {
 impl CanonicalHash for Record {
     fn write_canonical(&self, h: &mut blake3::Hasher) {
         h.update((SCHEMA.to_string() + VERSION).as_bytes());
-        self.id.0.write_canonical(h);
+        self.id.write_canonical(h);
         self.start.write_canonical(h);
         self.body.write_canonical(h);
         self.event.write_canonical(h);

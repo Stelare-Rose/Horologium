@@ -37,7 +37,7 @@ pub fn handle_start(args: StartArgs, actions: &Actions, database: &Database) -> 
     let start_time = resolve_time(args.time)?;
     let name = args.name;
     let record_id = actions.start(name.clone(), tags, project, body, start_time)?;
-    println!("Successfully made event {name} with id {}", record_id.0);
+    println!("Successfully made event {name} with id {}", record_id);
     Ok(())
 }
 
@@ -46,6 +46,6 @@ pub fn handle_stop(args: StopArgs, actions: &Actions) -> anyhow::Result<()> {
     let start_time = resolve_time(args.time)?;
     let name = args.name;
     let record_id = actions.stop(name, body, start_time)?;
-    println!("Successfully made stop event with id {}", record_id.0);
+    println!("Successfully made stop event with id {}", record_id);
     Ok(())
 }

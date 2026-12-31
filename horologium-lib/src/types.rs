@@ -9,10 +9,8 @@ mod tags;
 
 // Do not @ me about bad encapsulation. fix it yourself
 #[derive(Serialize, Deserialize)]
-pub struct RecordId(pub String);
-#[derive(Serialize, Deserialize)]
 pub struct Record {
-    pub id: RecordId,
+    pub id: String,
     pub start: DateTime<Utc>,
     pub event: Event,
     pub body: Option<String>,

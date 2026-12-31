@@ -5,18 +5,18 @@ use constellation_eridanus::{Eri, serialize};
 use sanitize_filename::sanitize;
 use anyhow::anyhow;
 
-use crate::{types::{Event, IdPair, Record, RecordId}, utils::{event_path, normalize, uuidv7_from_datetime}};
+use crate::{types::{Event, IdPair, Record}, utils::{event_path, normalize, uuidv7_from_datetime}};
 
 use super::Actions;
 
 impl Actions {
-    pub fn start(&self, name: String, tags: Vec<IdPair>, project: Option<IdPair>, body: Option<String>, start_time: Option<DateTime<Utc>>) -> anyhow::Result<RecordId> {
+    pub fn start(&self, name: String, tags: Vec<IdPair>, project: Option<IdPair>, body: Option<String>, start_time: Option<DateTime<Utc>>) -> anyhow::Result<String> {
         start(&self.base_path, &self.device_id, name, tags, project, body, start_time)
     }
-    pub fn stop(&self, name: Option<String>, body: Option<String>, start_time: Option<DateTime<Utc>>) -> anyhow::Result<RecordId> {
+    pub fn stop(&self, name: Option<String>, body: Option<String>, start_time: Option<DateTime<Utc>>) -> anyhow::Result<String> {
         stop(&self.base_path, &self.device_id, name, body, start_time)
     }
-    pub fn modify_record(&self, from: &PathBuf, record: Record) -> anyhow::Result<RecordId> {
+    pub fn modify_record(&self, from: &PathBuf, record: Record) -> anyhow::Result<String> {
         modify_record(&self.base_path, &self.device_id, from, record)
     }
 }
@@ -29,12 +29,12 @@ fn start(
     project: Option<IdPair>,
     body: Option<String>, 
     start_time: Option<DateTime<Utc>>
-) -> anyhow::Result<RecordId> {
+) -> anyhow::Result<String> {
     let s = start_time.unwrap_or_else(Utc::now);
     let id = uuidv7_from_datetime(s).to_string();
 
     let e = Event::Active { name: name.clone(), tags, project };
-    let r = Record { id: RecordId(id.clone()), start: s, event: e, body };
+    let r = Record { id: id.clone(), start: s, event: e, body };
 
     let eri: Eri = r.into();
     // TODO: Change Eri to use actual error types
@@ -55,7 +55,7 @@ fn start(
     fs::write(&file_path, serialized)?;
     
 
-    Ok(RecordId(id))
+    Ok(id)
 }
 
 fn stop (
@@ -64,12 +64,12 @@ fn stop (
     name: Option<String>,
     body: Option<String>,
     start_time: Option<DateTime<Utc>>,
-) -> anyhow::Result<RecordId> { 
+) -> anyhow::Result<String> { 
     let s = start_time.unwrap_or_else(Utc::now);
     let id = uuidv7_from_datetime(s).to_string();
 
     let e = Event::Inactive { name: name.clone() };
-    let r = Record { id: RecordId(id.clone()), start: s, event: e, body };
+    let r = Record { id: id.clone(), start: s, event: e, body };
 
     let eri: Eri = r.into();
     let serialized: String = serialize(&eri)?;
@@ -89,7 +89,7 @@ fn stop (
 
     fs::write(&file_path, serialized)?;
 
-    Ok(RecordId(id))
+    Ok(id)
 }
 
 fn modify_record (
@@ -97,7 +97,7 @@ fn modify_record (
     device_id: &str,
     from: &PathBuf,
     record: Record
-) -> anyhow::Result<RecordId> {
+) -> anyhow::Result<String> {
     let from = normalize(base_path, from)?;
     let path = event_path(base_path, &record.start.date_naive());
     fs::create_dir_all(&path)?;
@@ -112,7 +112,7 @@ fn modify_record (
     };
 
     let sanitized_device = sanitize(device_id);
-    let id = record.id.0.clone();
+    let id = record.id.clone();
 
     let file_path = path.join(format!("{sanitized}-{id}-{sanitized_device}.eri"));
 
@@ -144,5 +144,5 @@ fn modify_record (
         fs::remove_file(from)?;
     }
 
-    Ok(RecordId(id))
+    Ok(id)
 }

@@ -34,7 +34,7 @@ pub fn upsert_record(
     // We always try to remove record here, see Issue #1
     remove_record(conn, path)?;
 
-    let record_id = &record.id.0;
+    let record_id = &record.id;
     let start_epoch = record.start.timestamp_millis();
     let hash = hash_of(&record);
 

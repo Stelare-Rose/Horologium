@@ -10,7 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 horologium-lib = { path = "../horologium-lib" }
-anyhow = "1.0.103"
+anyhow = "1.0.105"
 dirs = "6.0.0"
 strsim = "0.11.1"
 tempfile = "3.27.0"

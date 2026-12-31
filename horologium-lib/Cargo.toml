@@ -5,9 +5,9 @@ edition = "2024"
 publish = false
 
 [dependencies]
-constellation-eridanus = { git = "https://git.starrytea.cc/Constellation-Project/Eridanus.git", tag = "v0.3.0" }
+constellation-eridanus = { git = "https://git.starrytea.cc/Constellation-Project/Eridanus.git", tag = "v0.5.1" }
 chrono = { version = "0.4.45", features = ["serde"] }
-anyhow = "1.0.103"
+anyhow = "1.0.105"
 sanitize-filename = "0.6.0"
 nanoid = "0.5.0"
 rustc-hash = "2.1.3"

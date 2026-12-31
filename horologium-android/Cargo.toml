@@ -10,7 +10,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 android_logger = "0.15.1"
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 chrono = "0.4.45"
 horologium-lib = { path = "../horologium-lib" }
 jni = "0.21"

@@ -1,6 +1,5 @@
 use std::{collections::HashMap, fs, path::PathBuf};
 
-use anyhow::anyhow;
 
 use crate::{compile::{Compile, utils::{FileAction, compare_fingerprints, count_clocks}}, database::{Database, delete_clock, remove_tag, upsert_clock, upsert_tag}, types::Tag, utils::fingerprint};
 
@@ -56,7 +55,7 @@ fn process_tags(
         match item {
             FileAction::Upsert { path, fingerprint } => {
                 let raw = fs::read_to_string(&path)?;
-                let tag: Tag = constellation_eridanus::parse(&raw).map_err(|s: String| anyhow!(s))?.try_into()?;
+                let tag: Tag = constellation_eridanus::parse(&raw)?.try_into()?;
                 upsert_tag(&tx, tag, &path, fingerprint)?;
             },
             FileAction::Delete { path } => {

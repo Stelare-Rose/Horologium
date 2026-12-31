@@ -1,6 +1,5 @@
 use std::{collections::HashMap, fs, path::PathBuf};
 
-use anyhow::anyhow;
 
 use crate::{compile::{Compile, utils::{FileAction, compare_fingerprints, count_clocks}}, database::{Database, delete_clock, remove_project, upsert_clock, upsert_project}, types::{Project}, utils::fingerprint};
 
@@ -58,7 +57,7 @@ fn process_projects(
         match item {
             FileAction::Upsert { path, fingerprint } => {
                 let raw = fs::read_to_string(&path)?;
-                let project: Project = constellation_eridanus::parse(&raw).map_err(|s: String| anyhow!(s))?.try_into()?;
+                let project: Project = constellation_eridanus::parse(&raw)?.try_into()?;
                 upsert_project(&tx, project, &path, fingerprint)?;
             },
             FileAction::Delete { path } => {

@@ -38,7 +38,7 @@ fn start(
 
     let eri: Eri = r.into();
     // TODO: Change Eri to use actual error types
-    let serialized: String = serialize(&eri).map_err(|e: String| anyhow!(e))?;
+    let serialized: String = serialize(&eri)?;
 
     // File Write
     let path = event_path(base_path, &s.date_naive());
@@ -72,7 +72,7 @@ fn stop (
     let r = Record { id: RecordId(id.clone()), start: s, event: e, body };
 
     let eri: Eri = r.into();
-    let serialized: String = serialize(&eri).map_err(|e: String| anyhow!(e))?;
+    let serialized: String = serialize(&eri)?;
 
     // File Write
     let path = event_path(base_path, &s.date_naive());
@@ -121,7 +121,7 @@ fn modify_record (
     fs::write(clock_path, (current + 1).to_string())?;
     
     let e: Eri = record.into();
-    let serialized: String = serialize(&e).map_err(|e: String| anyhow!(e))?;
+    let serialized: String = serialize(&e)?;
 
     // Check if we need to rewrite a file
     if file_path == from {

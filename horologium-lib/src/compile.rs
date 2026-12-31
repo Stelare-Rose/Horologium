@@ -44,7 +44,7 @@ fn compile_path(
     }
     let fp = fingerprint(&normalized_path)?;
     let raw = read_to_string(&normalized_path)?;
-    let eri = parse(&raw).map_err(|s: String| anyhow!(s))?;
+    let eri = parse(&raw)?;
     let parent = match normalized_path.parent() {
         Some(p) => {
             p

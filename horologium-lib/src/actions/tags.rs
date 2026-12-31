@@ -2,7 +2,6 @@ use std::{fs::{self}, path::PathBuf};
 
 use constellation_eridanus::{Eri, serialize};
 use sanitize_filename::sanitize;
-use anyhow::anyhow;
 use nanoid::nanoid;
 
 use crate::{types::{Color, Tag, TagId}, utils::normalize};
@@ -29,7 +28,7 @@ fn define_tag(
     let t = Tag { id: id.clone(), name: name.clone(), color };
 
     let eri: Eri = t.into();
-    let serialized: String = serialize(&eri).map_err(|e: String| anyhow!(e))?;
+    let serialized: String = serialize(&eri)?;
 
     // File Write - Clock first
     let path = base_path.join("Tags");
@@ -66,7 +65,7 @@ fn modify_tags(
     let name = tags.name.clone();
 
     let e: Eri = tags.into();
-    let serialized = serialize(&e).map_err(|e: String| anyhow!(e))?;
+    let serialized = serialize(&e)?;
 
     let file_path = path.join(format!("{sanitized}-{id}-{sanitized_device}.eri"));
     let clock_path = path.join(format!("{sanitized_device}.clock"));

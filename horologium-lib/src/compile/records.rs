@@ -169,9 +169,7 @@ fn process_records(actions: Vec<FileAction>, database: &mut Database) -> anyhow:
             })
             .map(|path| {
                 let raw = fs::read_to_string(path)?;
-                let record: Record = constellation_eridanus::parse(&raw)
-                    .map_err(|s: String| anyhow!(s))?
-                    .try_into()?;
+                let record: Record = constellation_eridanus::parse(&raw)?.try_into()?;
                 Ok(record)
             })
             .collect::<anyhow::Result<Vec<Record>>>()

@@ -1,6 +1,5 @@
 use std::{fs, path::PathBuf};
 
-use anyhow::anyhow;
 use chrono::Utc;
 use constellation_eridanus::{Eri, serialize};
 use nanoid::nanoid;
@@ -48,7 +47,7 @@ fn define_project(
     };
 
     let eri: Eri = p.into();
-    let serialized: String = serialize(&eri).map_err(|e: String| anyhow!(e))?;
+    let serialized: String = serialize(&eri)?;
 
     // File Write - Clock first
     let path = base_path.join("Projects");
@@ -88,7 +87,7 @@ fn modify_project(
     let name = project.name.clone();
 
     let e: Eri = project.into();
-    let serialized = serialize(&e).map_err(|e: String| anyhow!(e))?;
+    let serialized = serialize(&e)?;
 
     let file_path = path.join(format!("{sanitized}-{id}-{sanitized_device}.eri"));
     let clock_path = path.join(format!("{sanitized_device}.clock"));
@@ -118,7 +117,7 @@ fn complete_project(
     fs::create_dir_all(&path)?;
 
     let contents = fs::read_to_string(&target)?;
-    let eri = constellation_eridanus::parse(&contents).map_err(|e: String| anyhow!(e))?;
+    let eri = constellation_eridanus::parse(&contents)?;
     let mut project: Project = eri.try_into()?;
     let now = Utc::now().date_naive();
     let id = project.id.clone();
@@ -130,7 +129,7 @@ fn complete_project(
     };
 
     let e: Eri = project.into();
-    let serialized = serialize(&e).map_err(|e: String| anyhow!(e))?;
+    let serialized = serialize(&e)?;
 
     let sanitized_device = sanitize(device_id);
     let clock_path = path.join(format!("{sanitized_device}.clock"));

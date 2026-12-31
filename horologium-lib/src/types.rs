@@ -50,7 +50,7 @@ pub enum ProjectState {
     Done { completed_date: NaiveDate },
 }
 #[derive(Serialize, Deserialize, Eri)]
-#[eri(schema = "horologium:project", version = "v1.0.0")]
+#[eri(schema = "horologium:project", version = "v1.0.1")]
 pub struct Project {
     pub id: String,
     pub name: String,

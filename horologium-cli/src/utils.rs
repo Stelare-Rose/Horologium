@@ -1,6 +1,6 @@
 use anyhow::{Context, anyhow};
 use chrono::{DateTime, Duration, Utc};
-use horologium_lib::{database::Database, types::{Color, Colorscheme, ProjectId, TagId}};
+use horologium_lib::{database::Database, types::{Color, Colorscheme, IdPair}};
 use owo_colors::Rgb;
 use serde::{Deserialize, Serialize};
 use std::{collections::HashSet, env, fs, io, path::PathBuf, process::Command};
@@ -22,46 +22,46 @@ pub fn open_editor() -> anyhow::Result<String> {
     Ok(body.trim().to_string())
 }
 
-pub fn resolve_tags(candidates: Vec<String>, database: &Database) -> anyhow::Result<Vec<TagId>> {
-    let all_tags: Vec<TagId> = database.get_all_tags()?;
+pub fn resolve_tags(candidates: Vec<String>, database: &Database) -> anyhow::Result<Vec<IdPair>> {
+    let all_tags: Vec<IdPair> = database.get_all_tags()?;
     let mut seen: HashSet<String> = HashSet::new();
-    let mut results: Vec<TagId> = Vec::new();
+    let mut results: Vec<IdPair> = Vec::new();
     for c in candidates {
         if let Some(tag) = all_tags.iter().find(|tag| tag.name == c) {
             if seen.insert(tag.id.clone()) {
-                results.push(TagId { id: tag.id.clone(), name: tag.name.clone() });
+                results.push(IdPair { id: tag.id.clone(), name: tag.name.clone() });
             }
         } else {
             let matches: Vec<_> = all_tags.iter()
-                .filter(|TagId { name, .. }| strsim::jaro_winkler(name, &c) > 0.8)
+                .filter(|IdPair { name, .. }| strsim::jaro_winkler(name, &c) > 0.8)
                 .collect();
             match matches.len() {
                 0 => Err(anyhow!("unknown tag: {c}")),
                 1 => {
                     if seen.insert(matches[0].id.clone()) {
-                        results.push(TagId { id: matches[0].id.clone(), name: matches[0].name.clone() });
+                        results.push(IdPair { id: matches[0].id.clone(), name: matches[0].name.clone() });
                     }
                     Ok(())
                 },
-                _ => Err(anyhow!("ambiguous tag {c}: matches {:?}", matches.iter().map(|TagId { name, .. }| name).collect::<Vec<_>>())),
+                _ => Err(anyhow!("ambiguous tag {c}: matches {:?}", matches.iter().map(|IdPair { name, .. }| name).collect::<Vec<_>>())),
             }?;
         }
     }
     Ok(results)
 }
 
-pub fn resolve_project(candidate: String, database: &Database) -> anyhow::Result<ProjectId>{
-    let all_projects: Vec<ProjectId> = database.get_all_active_projects()?;
+pub fn resolve_project(candidate: String, database: &Database) -> anyhow::Result<IdPair>{
+    let all_projects: Vec<IdPair> = database.get_all_active_projects()?;
     if let Some(project) = all_projects.iter().find(|project| project.name == candidate) {
-        return Ok(ProjectId { id: project.id.clone(), name: project.name.clone() });
+        return Ok(IdPair { id: project.id.clone(), name: project.name.clone() });
     }
     let matches: Vec<_> = all_projects.iter()
-        .filter(|ProjectId { name, .. }| strsim::jaro_winkler(name, &candidate) > 0.8)
+        .filter(|IdPair { name, .. }| strsim::jaro_winkler(name, &candidate) > 0.8)
         .collect();
     match matches.len() {
         0 => Err(anyhow!("unknown project: {candidate}")),
-        1 => Ok(ProjectId { id: matches[0].id.clone(), name: matches[0].name.clone() }),
-        _ => Err(anyhow!("ambiguous project {candidate}: matches {:?}", matches.iter().map(|ProjectId { name, .. }| name).collect::<Vec<_>>())),
+        1 => Ok(IdPair { id: matches[0].id.clone(), name: matches[0].name.clone() }),
+        _ => Err(anyhow!("ambiguous project {candidate}: matches {:?}", matches.iter().map(|IdPair { name, .. }| name).collect::<Vec<_>>())),
     }
 }
 

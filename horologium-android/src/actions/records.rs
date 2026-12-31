@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use chrono::{DateTime, Utc};
-use horologium_lib::types::{ProjectId, Record, TagId};
+use horologium_lib::types::{IdPair, Record};
 use jni::JNIEnv;
 use jni::objects::{JClass, JString};
 use jni::sys::jstring;
@@ -24,8 +24,8 @@ fn start_inner(
     let base_path: String = env.get_string(base_path)?.into();
     let device_id: String = env.get_string(device_id)?.into();
     let name: String = env.get_string(name)?.into();
-    let tags: Vec<TagId> = json(env, tags)?;
-    let project: Option<ProjectId> = opt_json(env, project)?;
+    let tags: Vec<IdPair> = json(env, tags)?;
+    let project: Option<IdPair> = opt_json(env, project)?;
     let body: Option<String> = opt_string(env, body)?;
     let start_time: Option<DateTime<Utc>> = opt_rfc3339(env, start_time)?;
 

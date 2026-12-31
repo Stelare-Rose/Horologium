@@ -1,4 +1,5 @@
 use chrono::{DateTime, NaiveDate, Utc};
+pub use constellation_eridanus::types::IdPair;
 use serde::{Deserialize, Serialize};
 use strum_macros::{Display, EnumIter, EnumString};
 
@@ -10,16 +11,6 @@ mod tags;
 #[derive(Serialize, Deserialize)]
 pub struct RecordId(pub String);
 #[derive(Serialize, Deserialize)]
-pub struct TagId {
-    pub id: String,
-    pub name: String,
-}
-#[derive(Serialize, Deserialize)]
-pub struct ProjectId {
-    pub id: String,
-    pub name: String,
-}
-#[derive(Serialize, Deserialize)]
 pub struct Record {
     pub id: RecordId,
     pub start: DateTime<Utc>,
@@ -30,8 +21,8 @@ pub struct Record {
 pub enum Event {
     Active {
         name: String,
-        tags: Vec<TagId>,
-        project: Option<ProjectId>,
+        tags: Vec<IdPair>,
+        project: Option<IdPair>,
     },
     Inactive {
         name: Option<String>,
@@ -184,15 +175,7 @@ impl CanonicalHash for Color {
     }
 }
 
-impl CanonicalHash for TagId {
-    fn write_canonical(&self, h: &mut blake3::Hasher) {
-        self.id.write_canonical(h);
-        // Name is intentionally ignored, since the value could be stale later
-        // (This is by design, see Eri design docs).
-    }
-}
-
-impl CanonicalHash for ProjectId {
+impl CanonicalHash for IdPair {
     fn write_canonical(&self, h: &mut blake3::Hasher) {
         self.id.write_canonical(h);
         // Name is intentionally ignored, since the value could be stale later

@@ -5,12 +5,12 @@ use constellation_eridanus::{Eri, serialize};
 use sanitize_filename::sanitize;
 use anyhow::anyhow;
 
-use crate::{types::{Event, ProjectId, Record, RecordId, TagId}, utils::{event_path, normalize, uuidv7_from_datetime}};
+use crate::{types::{Event, IdPair, Record, RecordId}, utils::{event_path, normalize, uuidv7_from_datetime}};
 
 use super::Actions;
 
 impl Actions {
-    pub fn start(&self, name: String, tags: Vec<TagId>, project: Option<ProjectId>, body: Option<String>, start_time: Option<DateTime<Utc>>) -> anyhow::Result<RecordId> {
+    pub fn start(&self, name: String, tags: Vec<IdPair>, project: Option<IdPair>, body: Option<String>, start_time: Option<DateTime<Utc>>) -> anyhow::Result<RecordId> {
         start(&self.base_path, &self.device_id, name, tags, project, body, start_time)
     }
     pub fn stop(&self, name: Option<String>, body: Option<String>, start_time: Option<DateTime<Utc>>) -> anyhow::Result<RecordId> {
@@ -25,8 +25,8 @@ fn start(
     base_path: &PathBuf,
     device_id: &str,
     name: String,
-    tags: Vec<TagId>, 
-    project: Option<ProjectId>,
+    tags: Vec<IdPair>, 
+    project: Option<IdPair>,
     body: Option<String>, 
     start_time: Option<DateTime<Utc>>
 ) -> anyhow::Result<RecordId> {

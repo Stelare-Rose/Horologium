@@ -11,13 +11,13 @@ pub fn opt_string(env: &mut JNIEnv, s: &JString) -> anyhow::Result<Option<String
     }
 }
 
-/// Non-null JSON string -> any deserializable type (e.g. Vec<TagId>)
+/// Non-null JSON string -> any deserializable type (e.g. Vec<IdPair>)
 pub fn json<T: DeserializeOwned>(env: &mut JNIEnv, s: &JString) -> anyhow::Result<T> {
     let raw: String = env.get_string(s)?.into();
     Ok(serde_json::from_str(&raw)?)
 }
 
-/// Nullable JSON string -> Option<T> (e.g. Option<ProjectId>)
+/// Nullable JSON string -> Option<T> (e.g. Option<IdPair>)
 pub fn opt_json<T: DeserializeOwned>(env: &mut JNIEnv, s: &JString) -> anyhow::Result<Option<T>> {
     Ok(opt_string(env, s)?
         .map(|raw| serde_json::from_str::<T>(&raw))

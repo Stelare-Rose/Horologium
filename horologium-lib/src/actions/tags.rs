@@ -4,15 +4,15 @@ use constellation_eridanus::{Eri, serialize};
 use sanitize_filename::sanitize;
 use nanoid::nanoid;
 
-use crate::{types::{Color, Tag, TagId}, utils::normalize};
+use crate::{types::{Color, IdPair, Tag}, utils::normalize};
 
 use super::Actions;
 
 impl Actions {
-    pub fn define_tag(&self, name: String, color: Vec<Color>) -> anyhow::Result<TagId> {
+    pub fn define_tag(&self, name: String, color: Vec<Color>) -> anyhow::Result<IdPair> {
         define_tag(&self.base_path, &self.device_id, name, color)
     }
-    pub fn modify_tag(&self, from: &PathBuf, tags: Tag) -> anyhow::Result<TagId> {
+    pub fn modify_tag(&self, from: &PathBuf, tags: Tag) -> anyhow::Result<IdPair> {
         modify_tags(&self.base_path, &self.device_id, from, tags)
     }
 }
@@ -22,7 +22,7 @@ fn define_tag(
     device_id: &str,
     name: String,
     color: Vec<Color>
-) -> anyhow::Result<TagId> {
+) -> anyhow::Result<IdPair> {
     let id = format!("tag_{}", nanoid!(11));
 
     let t = Tag { id: id.clone(), name: name.clone(), color };
@@ -45,7 +45,7 @@ fn define_tag(
 
     fs::write(&file_path, serialized)?;
 
-    Ok(TagId { id, name })
+    Ok(IdPair { id, name })
 }
 
 fn modify_tags(
@@ -53,7 +53,7 @@ fn modify_tags(
     device_id: &str,
     from: &PathBuf,
     tags: Tag,
-) -> anyhow::Result<TagId> {
+) -> anyhow::Result<IdPair> {
     let from = normalize(base_path, from)?;
     let path = base_path.join("Tags");
     fs::create_dir_all(&path)?;
@@ -79,5 +79,5 @@ fn modify_tags(
         fs::remove_file(from)?;
     };
 
-    Ok(TagId { id, name })
+    Ok(IdPair { id, name })
 }

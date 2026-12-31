@@ -6,7 +6,7 @@ use nanoid::nanoid;
 use sanitize_filename::sanitize;
 
 use crate::{
-    types::{Color, Project, ProjectId, ProjectState},
+    types::{Color, IdPair, Project, ProjectState},
     utils::normalize,
 };
 
@@ -18,13 +18,13 @@ impl Actions {
         name: String,
         color: Vec<Color>,
         body: Option<String>,
-    ) -> anyhow::Result<ProjectId> {
+    ) -> anyhow::Result<IdPair> {
         define_project(&self.base_path, &self.device_id, name, color, body)
     }
-    pub fn modify_project(&self, from: &PathBuf, project: Project) -> anyhow::Result<ProjectId> {
+    pub fn modify_project(&self, from: &PathBuf, project: Project) -> anyhow::Result<IdPair> {
         modify_project(&self.base_path, &self.device_id, from, project)
     }
-    pub fn complete_project(&self, target: &PathBuf) -> anyhow::Result<ProjectId> {
+    pub fn complete_project(&self, target: &PathBuf) -> anyhow::Result<IdPair> {
         complete_project(&self.base_path, &self.device_id, target)
     }
 }
@@ -35,7 +35,7 @@ fn define_project(
     name: String,
     color: Vec<Color>,
     body: Option<String>,
-) -> anyhow::Result<ProjectId> {
+) -> anyhow::Result<IdPair> {
     let id = format!("proj_{}", nanoid!(11));
 
     let p = Project {
@@ -67,7 +67,7 @@ fn define_project(
 
     fs::write(&file_path, serialized)?;
 
-    Ok(ProjectId { id, name })
+    Ok(IdPair { id, name })
 }
 
 fn modify_project(
@@ -75,7 +75,7 @@ fn modify_project(
     device_id: &str,
     from: &PathBuf,
     project: Project,
-) -> anyhow::Result<ProjectId> {
+) -> anyhow::Result<IdPair> {
     let from = normalize(base_path, from)?;
     let path = &base_path.join("Projects");
     fs::create_dir_all(&path)?;
@@ -104,14 +104,14 @@ fn modify_project(
         fs::remove_file(from)?;
     };
 
-    Ok(ProjectId { id, name })
+    Ok(IdPair { id, name })
 }
 
 fn complete_project(
     base_path: &PathBuf,
     device_id: &str,
     target: &PathBuf,
-) -> anyhow::Result<ProjectId> {
+) -> anyhow::Result<IdPair> {
     let target = normalize(base_path, target)?;
     let path = base_path.join("Projects");
     fs::create_dir_all(&path)?;
@@ -145,5 +145,5 @@ fn complete_project(
         fs::remove_file(target)?;
     };
 
-    Ok(ProjectId { id, name })
+    Ok(IdPair { id, name })
 }

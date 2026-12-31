@@ -36,25 +36,18 @@ impl TryFrom<Eri> for Record {
                     .get("name")
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| anyhow!("Missing name Value"))?;
-                let tags: Vec<TagId> = event_object
+                let tags: Vec<IdPair> = event_object
                     .get("tags")
                     .and_then(|v| v.as_array())
                     .map(|m| {
                         m.iter()
-                            .filter_map(|i| i.as_id_tuple())
-                            .map(|j| TagId {
-                                id: j.0.to_string(),
-                                name: j.1.to_string(),
-                            })
+                            .filter_map(|i| i.as_id_pair())
                             .collect()
                     })
                     .unwrap_or_default();
-                let project: Option<ProjectId> = event_object.get("project").and_then(|v| {
-                    v.as_id_tuple().map(|i| ProjectId {
-                        id: i.0.to_string(),
-                        name: i.1.to_string(),
-                    })
-                });
+                let project: Option<IdPair> = event_object
+                    .get("project")
+                    .and_then(|v| v.as_id_pair());
                 Event::Active {
                     name: name.to_string(),
                     tags,

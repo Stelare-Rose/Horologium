@@ -1,5 +1,6 @@
 use chrono::{DateTime, NaiveDate, Utc};
 pub use constellation_eridanus::types::IdPair;
+use constellation_eridanus::{AsValue, Eri, Value};
 use serde::{Deserialize, Serialize};
 use strum_macros::{Display, EnumIter, EnumString};
 
@@ -8,14 +9,15 @@ mod record;
 mod tags;
 
 // Do not @ me about bad encapsulation. fix it yourself
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Eri)]
+#[eri(schema = "horologium:record", version = "v1.0.0")]
 pub struct Record {
     pub id: String,
     pub start: DateTime<Utc>,
     pub event: Event,
     pub body: Option<String>,
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, AsValue)]
 pub enum Event {
     Active {
         name: String,
@@ -29,23 +31,26 @@ pub enum Event {
 
 #[derive(Serialize, Deserialize)]
 pub struct Color(pub Colorscheme);
+
 impl Color {
     pub fn as_str(&self) -> String {
         self.0.to_string()
     }
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Eri)]
+#[eri(schema = "horologium:tag", version = "v1.0.0")]
 pub struct Tag {
     pub id: String,
     pub name: String,
     pub color: Vec<Color>,
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, AsValue)]
 pub enum ProjectState {
     Active,
     Done { completed_date: NaiveDate },
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Eri)]
+#[eri(schema = "horologium:project", version = "v1.0.0")]
 pub struct Project {
     pub id: String,
     pub name: String,
@@ -62,7 +67,7 @@ pub struct Fingerprint {
     pub ctime_nsec: i64,
 }
 
-#[derive(Display, EnumString, EnumIter, Serialize, Deserialize)]
+#[derive(Display, EnumString, EnumIter, Serialize, Deserialize, AsValue)]
 #[strum(serialize_all = "lowercase")]
 pub enum Colorscheme {
     Strawberry,
@@ -124,6 +129,15 @@ impl Colorscheme {
             (Colorscheme::Pink, Mode::Light) => "#edb7ca",
             (Colorscheme::Pink, Mode::Dark) => "#edb7ca",
         }
+    }
+}
+
+impl AsValue for Color {
+    fn into_value(self) -> Option<Value> {
+        Some(Value::Str(self.as_str()))
+    }
+    fn from_value(v: &Value) -> anyhow::Result<Self> {
+        Ok(Color(String::from_value(v)?.parse::<Colorscheme>()?))
     }
 }
 

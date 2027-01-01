@@ -36,7 +36,7 @@ object MagnoliaFonts {
             Font(R.font.fredoka_medium, FontWeight.Medium),
             Font(R.font.fredoka_semibold, FontWeight.SemiBold),
         )
-    val Body = googleFamily("Nunito", FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold)
+    val Body = googleFamily("Sniglet", FontWeight.Normal)
     val Mono =
         FontFamily(
             Font(R.font.monaspace_neon_regular, FontWeight.Normal),

@@ -11,7 +11,6 @@ Horologium is heavily inspired by event-sourcing principles, preferring individu
 > | Horologium cli, and svc [AI:W](http://0rwx.com)([Utility](https://astrolabe.starrytea.cc/blog/labeling-my-work/)) | Some code is written by AI |
 > | Horologium Mobile [AI:W](http://0rwx.com)([Core](https://astrolabe.starrytea.cc/blog/labeling-my-work/)) | Most of the code is written by AI, including core parts of the logic |
 
-
 # Purpose
 Time trackers usually store discrete intervals. Horologium stores independent events (only the start time of each event, and distinct stop events marking "stop tracking"), and reconstructs the event log. This, combined with file-level sync tools (such as [Syncthing](https://syncthing.net/)), allow for a fully local-first time tracker.
 
